@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{Order,Project,User}; use Illuminate\Http\Request; use Illuminate\Support\Str;
+class OrderController extends Controller { public function store(Request $r,Project $project){$uid=$r->session()->get('user_id');$existing=Order::where('user_id',$uid)->where('project_id',$project->id)->whereIn('status',['pending','completed'])->first();if($existing)return redirect()->route('orders.show',$existing);$o=Order::create(['user_id'=>$uid,'project_id'=>$project->id,'order_no'=>'ORD-'.strtoupper(Str::random(10)),'amount'=>$project->price,'status'=>'pending']);return redirect()->route('orders.show',$o)->with('success','Order created. Admin can mark it completed after payment confirmation.');} public function show(Request $r,Order $order){abort_unless($order->user_id===$r->session()->get('user_id'),403);return view('orders.show',compact('order'));} }
