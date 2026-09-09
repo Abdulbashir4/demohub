@@ -18,24 +18,83 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_PASSPHRASE: ${{ secrets.DEPLOY_SSH_PASSPHRASE }}
+
         run: |
           set -eu
 
           install -m 700 -d "$HOME/.ssh"
+
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
           chmod 600 "$HOME/.ssh/deploy_key"
 
-          ssh-keyscan -p "${DEPLOY_PORT:-22}" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/askpass.sh" <<'ASKPASS'
+          #!/bin/sh
+          printf '%s\n' "$DEPLOY_SSH_PASSPHRASE"
+          ASKPASS
 
-          ssh -i "$HOME/.ssh/deploy_key" -p "${DEPLOY_PORT:-22}" "$DEPLOY_USER@$DEPLOY_HOST" "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE_SCRIPT'
+          chmod 700 "$HOME/.ssh/askpass.sh"
+
+          export SSH_ASKPASS="$HOME/.ssh/askpass.sh"
+          export SSH_ASKPASS_REQUIRE=force
+          export DISPLAY=:0
+
+          eval "$(ssh-agent -s)"
+          ssh-add "$HOME/.ssh/deploy_key"
+
+          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+
+          ssh \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -p "$DEPLOY_PORT" \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE_SCRIPT'
+
           set -eu
+
           cd "$DEPLOY_PATH"
 
+          echo "Updating source code..."
           git fetch origin main
           git reset --hard origin/main
 
-          composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
-          php artisan migrate --force
-          php artisan storage:link || true
-          php artisan optimize
+          echo "Checking PHP 8.4..."
+          PHP_BIN="/usr/local/bin/ea-php84"
+
+          if [ ! -x "$PHP_BIN" ]; then
+            echo "ERROR: PHP 8.4 CLI was not found at $PHP_BIN"
+            exit 1
+          fi
+
+          "$PHP_BIN" -v
+
+          echo "Checking Composer..."
+          COMPOSER_BIN="$(command -v composer || true)"
+
+          if [ -z "$COMPOSER_BIN" ]; then
+            echo "ERROR: Composer was not found in PATH."
+            exit 1
+          fi
+
+          echo "Composer: $COMPOSER_BIN"
+
+          echo "Installing Composer dependencies..."
+          "$PHP_BIN" "$COMPOSER_BIN" install \
+            --no-dev \
+            --prefer-dist \
+            --no-interaction \
+            --optimize-autoloader
+
+          echo "Running database migrations..."
+          "$PHP_BIN" artisan migrate --force
+
+          echo "Creating storage link..."
+          "$PHP_BIN" artisan storage:link || true
+
+          echo "Optimizing Laravel..."
+          "$PHP_BIN" artisan optimize
+
+          echo "Deployment completed successfully."
+
           REMOTE_SCRIPT
