@@ -51,6 +51,8 @@
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid #ffffff0b;
+            position: relative;
+            z-index: 30;
         }
 
         .brand {
@@ -69,6 +71,146 @@
             align-items: center;
             color: #b9c4d7;
             font-size: 14px;
+        }
+
+        .menu-button {
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #101827;
+            color: #fff;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .menu-button span {
+            width: 19px;
+            height: 2px;
+            border-radius: 999px;
+            background: currentColor;
+            transition: .2s ease;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: #02050b99;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: .25s ease;
+        }
+
+        .sidebar-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: min(320px, 86vw);
+            height: 100%;
+            padding: 22px;
+            background: linear-gradient(180deg, #111a2a, #090e18);
+            border-right: 1px solid var(--line);
+            box-shadow: 25px 0 70px #0009;
+            transform: translateX(-100%);
+            transition: .28s cubic-bezier(.2,.8,.2,1);
+        }
+
+        .sidebar-overlay.open .sidebar {
+            transform: translateX(0);
+        }
+
+        .sidebar-head {
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .close-sidebar {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff08;
+            color: #fff;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .sidebar-nav {
+            display: grid;
+            gap: 8px;
+        }
+
+        .sidebar-nav a,
+        .sidebar-nav button {
+            width: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: #cbd4e3;
+            font: 600 14px 'DM Sans';
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav button:hover {
+            background: #ffffff08;
+            color: #fff;
+        }
+
+        .sidebar-nav .active {
+            background: linear-gradient(135deg, #7c5cff22, #2dd4bf12);
+            border: 1px solid #7c5cff33;
+            color: #fff;
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #ffffff08;
+            color: #72decf;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            bottom: 22px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #ffffff05;
+            color: var(--muted);
+            font-size: 12px;
         }
 
         .btn {
@@ -448,9 +590,16 @@
 
 <body>
     <header class="wrap nav">
-        <a class="brand" href="<?php echo e(route('home')); ?>">
-            Demo<span>Hub</span>
-        </a>
+        <div class="header-actions">
+            <button class="menu-button" type="button" id="openSidebar" aria-label="Open sidebar" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <a class="brand" href="<?php echo e(route('home')); ?>">
+                Demo<span>Hub</span>
+            </a>
+        </div>
 
         <nav class="links">
             <a href="<?php echo e(route('home')); ?>">Explore</a>
@@ -466,6 +615,56 @@
             <?php endif; ?>
         </nav>
     </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true">
+        <aside class="sidebar" aria-label="Main sidebar">
+            <div class="sidebar-head">
+                <a class="brand" href="<?php echo e(route('home')); ?>">Demo<span>Hub</span></a>
+                <button class="close-sidebar" type="button" id="closeSidebar" aria-label="Close sidebar">×</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="active" href="<?php echo e(route('home')); ?>">
+                    <span class="nav-icon">⌂</span>
+                    Home
+                </a>
+                <a href="<?php echo e(route('home')); ?>#projects">
+                    <span class="nav-icon">▦</span>
+                    Projects
+                </a>
+                <?php if(session('user_id')): ?>
+                    <a href="<?php echo e(route('home')); ?>">
+                        <span class="nav-icon">◉</span>
+                        My Account
+                    </a>
+                    <form method="POST" action="<?php echo e(route('logout')); ?>">
+                        <?php echo csrf_field(); ?>
+                        <button type="submit">
+                            <span class="nav-icon">↗</span>
+                            Sign out
+                        </button>
+                    </form>
+                <?php else: ?>
+                    <a href="<?php echo e(route('login')); ?>">
+                        <span class="nav-icon">→</span>
+                        Sign in
+                    </a>
+                    <a href="<?php echo e(route('register')); ?>">
+                        <span class="nav-icon">+</span>
+                        Create account
+                    </a>
+                <?php endif; ?>
+                <a href="<?php echo e(route('admin.login')); ?>">
+                    <span class="nav-icon">⚙</span>
+                    Admin panel
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                Premium digital products, demos and ready-to-launch solutions.
+            </div>
+        </aside>
+    </div>
 
     <?php if(session('success')): ?>
         <div class="wrap">
@@ -492,6 +691,28 @@
             © <?php echo e(date('Y')); ?> DemoHub · Crafted for showcasing digital products.
         </div>
     </footer>
+
+    <script>
+        const openSidebar = document.getElementById('openSidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function setSidebar(open) {
+            sidebarOverlay.classList.toggle('open', open);
+            sidebarOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+            openSidebar.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+
+        openSidebar.addEventListener('click', () => setSidebar(true));
+        closeSidebar.addEventListener('click', () => setSidebar(false));
+        sidebarOverlay.addEventListener('click', (event) => {
+            if (event.target === sidebarOverlay) setSidebar(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setSidebar(false);
+        });
+    </script>
 </body>
 </html>
 <?php /**PATH E:\Laravel Project\DemoHub\resources\views/layouts/app.blade.php ENDPATH**/ ?>
