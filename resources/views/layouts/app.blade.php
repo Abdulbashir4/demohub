@@ -228,6 +228,112 @@
             box-shadow: 0 30px 100px #000b;
         }
 
+        .library-view {
+            min-height: 520px;
+            padding: 26px;
+            background:
+                linear-gradient(180deg, #111a2a 0%, #0d1421 72%, #080d17 72%, #080d17 100%);
+        }
+
+        .library-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .library-header h2 {
+            margin: 6px 0 0;
+            font: 700 26px 'Space Grotesk';
+        }
+
+        .book-shelf {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: end;
+            gap: 16px 20px;
+            min-height: 390px;
+            padding: 20px 18px 22px;
+            border-bottom: 12px solid #4a3428;
+            background:
+                repeating-linear-gradient(90deg, transparent 0 95px, #ffffff08 96px 97px),
+                linear-gradient(180deg, transparent 0 96%, #2a1d18 96%);
+        }
+
+        .book-card {
+            position: relative;
+            height: 210px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 14px 14px;
+            border: 1px solid #ffffff22;
+            border-radius: 5px 12px 10px 5px;
+            background: linear-gradient(145deg, #6d58d5, #3f327f);
+            box-shadow: 8px 10px 18px #0009, inset 7px 0 #ffffff12;
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            transform-origin: bottom;
+            transition: .18s ease;
+        }
+
+        .book-card:nth-child(3n+2) {
+            height: 230px;
+            background: linear-gradient(145deg, #227e78, #14534f);
+        }
+
+        .book-card:nth-child(3n+3) {
+            height: 195px;
+            background: linear-gradient(145deg, #b05d6d, #743443);
+        }
+
+        .book-card:hover,
+        .book-card.selected {
+            transform: translateY(-8px);
+            border-color: #72decf;
+        }
+
+        .book-card-title {
+            font: 700 16px/1.25 'Space Grotesk';
+            overflow: hidden;
+        }
+
+        .book-card-meta {
+            font-size: 11px;
+            color: #ffffffb8;
+        }
+
+        .library-menu {
+            position: fixed;
+            z-index: 120;
+            display: none;
+            gap: 8px;
+            width: 220px;
+            padding: 10px;
+            border: 1px solid #34425a;
+            border-radius: 14px;
+            background: #101827f6;
+            box-shadow: 0 20px 60px #000c;
+        }
+
+        .library-menu.open {
+            display: grid;
+        }
+
+        .library-menu button {
+            min-height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff08;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .library-menu button.danger {
+            color: #ff9aaa;
+        }
+
         .reader-dialog::backdrop {
             background: #02050bb8;
             backdrop-filter: blur(7px);
@@ -287,6 +393,78 @@
             font-size: 17px;
             line-height: 1.9;
             color: #cbd4e3;
+        }
+
+        .reader-block {
+            position: relative;
+            margin: 8px 0;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .reader-block.editing {
+            padding: 10px;
+            border-color: #7c5cff66;
+            background: #080d17;
+        }
+
+        .reader-block.selected {
+            outline: 2px solid #72decf;
+            outline-offset: 3px;
+        }
+
+        .reader-block img {
+            display: block;
+            max-width: 100%;
+            max-height: 360px;
+            margin: auto;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .reader-block.dragging {
+            opacity: .45;
+        }
+
+        .reader-long-menu {
+            position: fixed;
+            z-index: 100;
+            width: min(330px, calc(100vw - 24px));
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid #34425a;
+            border-radius: 16px;
+            background: #101827f6;
+            box-shadow: 0 20px 60px #000c;
+            backdrop-filter: blur(14px);
+        }
+
+        .reader-long-menu.open {
+            display: grid;
+        }
+
+        .reader-long-menu button {
+            min-height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff08;
+            color: #fff;
+            font: 600 12px 'DM Sans';
+            cursor: pointer;
+        }
+
+        .reader-long-menu button.danger {
+            color: #ff9aaa;
+        }
+
+        .reader-highlight {
+            padding: 1px 2px;
+            border-radius: 4px;
+            background: #ffe66d55;
+            color: #fff2a8;
         }
 
         .reader-note {
@@ -765,6 +943,23 @@
                 border-radius: 22px 22px 0 0;
             }
 
+            .library-view {
+                min-height: calc(100vh - 16px);
+                padding: 20px 14px;
+            }
+
+            .book-shelf {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+                padding: 16px 12px 18px;
+            }
+
+            .book-card,
+            .book-card:nth-child(3n+2),
+            .book-card:nth-child(3n+3) {
+                height: 190px;
+            }
+
             .reader-shell {
                 grid-template-columns: 1fr;
                 max-height: calc(100vh - 16px);
@@ -940,7 +1135,17 @@
     </nav>
 
     <dialog class="reader-dialog" id="readerDialog">
-        <div class="reader-shell">
+        <div class="library-view" id="libraryView">
+            <div class="library-header">
+                <div>
+                    <div class="eyebrow">আমার লাইব্রারি</div>
+                    <h2>বইয়ের তাক</h2>
+                </div>
+                <button type="button" class="reader-close" id="closeLibrary" aria-label="বন্ধ করুন">×</button>
+            </div>
+            <div class="book-shelf" id="bookShelf"></div>
+        </div>
+        <div class="reader-shell" id="readerView" hidden>
             <section class="reader-content">
                 <div class="reader-toolbar">
                     <div>
@@ -948,12 +1153,14 @@
                         <h2 id="readerTitle" style="margin:8px 0 0;font:700 22px 'Space Grotesk'">পড়ার জায়গা</h2>
                     </div>
                     <div class="reader-controls">
+                        <button type="button" id="backToLibrary" aria-label="বইয়ের তাক">‹</button>
                         <button type="button" id="decreaseReaderFont" aria-label="ছোট করুন">A-</button>
                         <button type="button" id="increaseReaderFont" aria-label="বড় করুন">A+</button>
                         <button type="button" class="reader-close" id="closeReader" aria-label="বন্ধ করুন">×</button>
                     </div>
                 </div>
                 <article id="readerText"></article>
+                <input type="file" id="readerImageInput" accept="image/*" hidden>
             </section>
             <aside class="reader-notes">
                 <div class="eyebrow">আমার নোট</div>
@@ -962,6 +1169,21 @@
             </aside>
         </div>
     </dialog>
+
+    <div class="reader-long-menu" id="readerLongMenu" aria-label="বই ফাংশন">
+        <button type="button" data-action="add-text">টেক্সট যোগ</button>
+        <button type="button" data-action="edit">এডিট</button>
+        <button type="button" data-action="image">ছবি যোগ</button>
+        <button type="button" data-action="highlight">হাইলাইট</button>
+        <button type="button" data-action="move-up">আগে নিন</button>
+        <button type="button" data-action="move-down">পরে নিন</button>
+        <button type="button" data-action="delete" class="danger">ডিলেট</button>
+    </div>
+
+    <div class="library-menu" id="libraryMenu" aria-label="বই মেনু">
+        <button type="button" data-library-action="add">নতুন বই যোগ</button>
+        <button type="button" data-library-action="delete" class="danger">বই ডিলেট</button>
+    </div>
 
     <script>
         const openSidebar = document.getElementById('openSidebar');
@@ -992,6 +1214,18 @@
         const readerNote = document.getElementById('readerNote');
         const noteStatus = document.getElementById('noteStatus');
         let readerFontSize = 17;
+        let selectedReaderBlock = null;
+        let readerPressTimer = null;
+        const readerImageInput = document.getElementById('readerImageInput');
+        const readerLongMenu = document.getElementById('readerLongMenu');
+        let readerDraftKey = '';
+        const libraryView = document.getElementById('libraryView');
+        const readerView = document.getElementById('readerView');
+        const bookShelf = document.getElementById('bookShelf');
+        const libraryMenu = document.getElementById('libraryMenu');
+        const libraryKey = 'demohub-library';
+        let selectedLibraryBook = null;
+        let libraryPressTimer = null;
 
         function getReaderContent() {
             const pageTitle = document.querySelector('.detail h1, .hero h1');
@@ -1002,22 +1236,296 @@
             };
         }
 
+        function getLibrary() {
+            try {
+                return JSON.parse(localStorage.getItem(libraryKey) || '[]');
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function saveLibrary(books) {
+            localStorage.setItem(libraryKey, JSON.stringify(books));
+        }
+
+        function ensureLibraryBook(content) {
+            const books = getLibrary();
+            const id = 'project:' + window.location.pathname;
+            if (!books.some((book) => book.id === id)) {
+                books.push({
+                    id,
+                    title: content.title,
+                    content: content.text,
+                    updatedAt: Date.now()
+                });
+                saveLibrary(books);
+            }
+        }
+
+        function renderLibrary() {
+            bookShelf.innerHTML = '';
+            getLibrary().forEach((book) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'book-card';
+                card.dataset.bookId = book.id;
+                card.innerHTML =
+                    '<span class="book-card-title"></span>' +
+                    '<span class="book-card-meta">খুলতে চাপুন</span>';
+                card.querySelector('.book-card-title').textContent = book.title;
+                card.addEventListener('click', () => openSelectedBook(book));
+
+                card.addEventListener('pointerdown', (event) => {
+                    selectedLibraryBook = card;
+                    libraryPressTimer = window.setTimeout(() => {
+                        if (navigator.vibrate) navigator.vibrate(50);
+                        card.classList.add('selected');
+                        libraryMenu.style.left = Math.min(event.clientX, window.innerWidth - 230) + 'px';
+                        libraryMenu.style.top = Math.min(event.clientY, window.innerHeight - 110) + 'px';
+                        libraryMenu.classList.add('open');
+                    }, 5000);
+                });
+                card.addEventListener('pointerup', () => window.clearTimeout(libraryPressTimer));
+                card.addEventListener('pointerleave', () => window.clearTimeout(libraryPressTimer));
+                card.addEventListener('pointercancel', () => window.clearTimeout(libraryPressTimer));
+                card.addEventListener('contextmenu', (event) => event.preventDefault());
+                bookShelf.appendChild(card);
+            });
+        }
+
         function openBookReader() {
             const content = getReaderContent();
             const noteKey = 'demohub-reader-note:' + window.location.pathname;
-
-            readerTitle.textContent = content.title;
-            readerText.textContent = content.text;
-            readerNote.value = localStorage.getItem(noteKey) || '';
-            readerNote.dataset.noteKey = noteKey;
+            readerDraftKey = 'demohub-reader-draft:' + window.location.pathname;
+            ensureLibraryBook(content);
+            renderLibrary();
+            libraryView.hidden = false;
+            readerView.hidden = true;
             readerDialog.showModal();
         }
+
+        function openSelectedBook(book) {
+            readerTitle.textContent = book.title;
+            readerText.innerHTML = '';
+            const savedDraft = localStorage.getItem('demohub-reader-draft:' + book.id);
+            if (savedDraft) {
+                readerText.innerHTML = savedDraft;
+            } else {
+                const block = document.createElement('p');
+                block.className = 'reader-block';
+                block.textContent = book.content || 'নতুন বইয়ের লেখা এখানে লিখুন...';
+                block.draggable = true;
+                readerText.appendChild(block);
+            }
+            readerText.querySelectorAll('.reader-block').forEach(prepareReaderBlock);
+            readerDraftKey = 'demohub-reader-draft:' + book.id;
+            readerNote.value = localStorage.getItem('demohub-reader-note:' + book.id) || '';
+            readerNote.dataset.noteKey = 'demohub-reader-note:' + book.id;
+            libraryView.hidden = true;
+            readerView.hidden = false;
+        }
+
+        function prepareReaderBlock(block) {
+            block.classList.add('reader-block');
+            block.draggable = true;
+            block.addEventListener('click', () => selectReaderBlock(block));
+            block.addEventListener('dragstart', () => block.classList.add('dragging'));
+            block.addEventListener('dragend', () => {
+                block.classList.remove('dragging');
+                saveReaderDraft();
+            });
+            block.addEventListener('dragover', (event) => event.preventDefault());
+        }
+
+        function selectReaderBlock(block) {
+            document.querySelectorAll('.reader-block.selected').forEach((item) => item.classList.remove('selected'));
+            selectedReaderBlock = block;
+            block.classList.add('selected');
+        }
+
+        function saveReaderDraft() {
+            try {
+                localStorage.setItem(readerDraftKey, readerText.innerHTML);
+            } catch (error) {
+                noteStatus.textContent = 'ছবিটি বড়; নোট সেভ হয়েছে';
+            }
+        }
+
+        function closeReaderMenu() {
+            readerLongMenu.classList.remove('open');
+        }
+
+        function showReaderMenu(event) {
+            if (selectedReaderBlock) selectedReaderBlock.classList.add('selected');
+            readerLongMenu.style.left = Math.min(event.clientX, window.innerWidth - 340) + 'px';
+            readerLongMenu.style.top = Math.min(event.clientY, window.innerHeight - 210) + 'px';
+            readerLongMenu.classList.add('open');
+        }
+
+        readerText.addEventListener('pointerdown', (event) => {
+            const block = event.target.closest('.reader-block');
+            if (!block) return;
+            selectReaderBlock(block);
+            closeReaderMenu();
+            readerPressTimer = window.setTimeout(() => {
+                if (navigator.vibrate) navigator.vibrate(50);
+                showReaderMenu(event);
+            }, 5000);
+        });
+
+        readerText.addEventListener('pointerup', () => window.clearTimeout(readerPressTimer));
+        readerText.addEventListener('pointerleave', () => window.clearTimeout(readerPressTimer));
+        readerText.addEventListener('pointercancel', () => window.clearTimeout(readerPressTimer));
+        readerText.addEventListener('contextmenu', (event) => event.preventDefault());
+
+        readerText.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            const dragging = document.querySelector('.reader-block.dragging');
+            const target = event.target.closest('.reader-block');
+            if (dragging && target && target !== dragging) {
+                const rect = target.getBoundingClientRect();
+                if (event.clientY > rect.top + rect.height / 2) {
+                    target.after(dragging);
+                } else {
+                    target.before(dragging);
+                }
+            }
+        });
+
+        readerLongMenu.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+            const action = button.dataset.action;
+
+            if (action === 'add-text') {
+                const block = document.createElement('p');
+                block.className = 'reader-block';
+                block.textContent = 'নতুন লেখা লিখুন...';
+                block.contentEditable = 'true';
+                block.classList.add('editing');
+                (selectedReaderBlock ? selectedReaderBlock.after(block) : readerText.append(block));
+                prepareReaderBlock(block);
+                selectReaderBlock(block);
+                block.focus();
+            }
+
+            if (action === 'edit' && selectedReaderBlock) {
+                selectedReaderBlock.contentEditable = 'true';
+                selectedReaderBlock.classList.add('editing');
+                selectedReaderBlock.focus();
+            }
+
+            if (action === 'image') {
+                readerImageInput.click();
+            }
+
+            if (action === 'highlight') {
+                const selection = window.getSelection();
+                if (selection && !selection.isCollapsed && selectedReaderBlock?.contains(selection.anchorNode)) {
+                    const range = selection.getRangeAt(0);
+                    const mark = document.createElement('mark');
+                    mark.className = 'reader-highlight';
+                    range.surroundContents(mark);
+                }
+            }
+
+            if (action === 'move-up' && selectedReaderBlock?.previousElementSibling) {
+                selectedReaderBlock.previousElementSibling.before(selectedReaderBlock);
+            }
+
+            if (action === 'move-down' && selectedReaderBlock?.nextElementSibling) {
+                selectedReaderBlock.nextElementSibling.after(selectedReaderBlock);
+            }
+
+            if (action === 'delete' && selectedReaderBlock) {
+                selectedReaderBlock.remove();
+                selectedReaderBlock = null;
+            }
+
+            saveReaderDraft();
+            closeReaderMenu();
+        });
+
+        readerText.addEventListener('input', saveReaderDraft);
+
+        readerImageInput.addEventListener('change', () => {
+            const file = readerImageInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const block = document.createElement('figure');
+                block.className = 'reader-block';
+                block.innerHTML = '<img alt="Reader image" src="' + reader.result + '">';
+                (selectedReaderBlock ? selectedReaderBlock.after(block) : readerText.append(block));
+                prepareReaderBlock(block);
+                selectReaderBlock(block);
+                saveReaderDraft();
+            };
+            reader.readAsDataURL(file);
+            readerImageInput.value = '';
+        });
 
         openReader?.addEventListener('click', openBookReader);
         document.querySelectorAll('.openReaderButton').forEach((button) => {
             button.addEventListener('click', openBookReader);
         });
         closeReader.addEventListener('click', () => readerDialog.close());
+        document.getElementById('closeLibrary').addEventListener('click', () => readerDialog.close());
+        document.getElementById('backToLibrary').addEventListener('click', () => {
+            libraryView.hidden = false;
+            readerView.hidden = true;
+            renderLibrary();
+        });
+
+        bookShelf.addEventListener('pointerdown', (event) => {
+            if (event.target !== bookShelf) return;
+            libraryPressTimer = window.setTimeout(() => {
+                selectedLibraryBook = null;
+                libraryMenu.style.left = Math.min(event.clientX, window.innerWidth - 230) + 'px';
+                libraryMenu.style.top = Math.min(event.clientY, window.innerHeight - 110) + 'px';
+                libraryMenu.classList.add('open');
+            }, 5000);
+        });
+        bookShelf.addEventListener('pointerup', () => window.clearTimeout(libraryPressTimer));
+        bookShelf.addEventListener('pointerleave', () => window.clearTimeout(libraryPressTimer));
+
+        libraryMenu.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-library-action]');
+            if (!button) return;
+
+            if (button.dataset.libraryAction === 'add') {
+                const title = prompt('নতুন বইয়ের নাম');
+                if (!title || !title.trim()) {
+                    libraryMenu.classList.remove('open');
+                    return;
+                }
+                const content = prompt('প্রথম লেখাটি লিখুন') || '';
+                const books = getLibrary();
+                books.push({
+                    id: 'custom:' + Date.now(),
+                    title: title.trim(),
+                    content: content.trim(),
+                    updatedAt: Date.now()
+                });
+                saveLibrary(books);
+                renderLibrary();
+            }
+
+            if (button.dataset.libraryAction === 'delete' && selectedLibraryBook) {
+                if (!confirm('এই বইটি ডিলেট করবেন?')) {
+                    libraryMenu.classList.remove('open');
+                    return;
+                }
+                const bookId = selectedLibraryBook.dataset.bookId;
+                saveLibrary(getLibrary().filter((book) => book.id !== bookId));
+                localStorage.removeItem('demohub-reader-draft:' + bookId);
+                localStorage.removeItem('demohub-reader-note:' + bookId);
+                selectedLibraryBook = null;
+                renderLibrary();
+            }
+
+            libraryMenu.classList.remove('open');
+        });
 
         readerDialog.addEventListener('click', (event) => {
             if (event.target === readerDialog) readerDialog.close();
