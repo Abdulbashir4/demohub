@@ -213,6 +213,106 @@
             font-size: 12px;
         }
 
+        .bottom-nav {
+            display: none;
+        }
+
+        .reader-dialog {
+            width: min(760px, calc(100vw - 32px));
+            max-height: min(760px, calc(100vh - 32px));
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #0d1421;
+            color: var(--text);
+            box-shadow: 0 30px 100px #000b;
+        }
+
+        .reader-dialog::backdrop {
+            background: #02050bb8;
+            backdrop-filter: blur(7px);
+        }
+
+        .reader-shell {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            max-height: min(700px, calc(100vh - 42px));
+        }
+
+        .reader-content,
+        .reader-notes {
+            min-height: 420px;
+            padding: 28px;
+        }
+
+        .reader-content {
+            overflow-y: auto;
+            border-right: 1px solid var(--line);
+        }
+
+        .reader-notes {
+            background: #080d17;
+        }
+
+        .reader-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .reader-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reader-controls button,
+        .reader-close {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff08;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .reader-copy {
+            font: 700 18px / 1 'Space Grotesk';
+        }
+
+        #readerText {
+            font-size: 17px;
+            line-height: 1.9;
+            color: #cbd4e3;
+        }
+
+        .reader-note {
+            width: 100%;
+            height: 280px;
+            resize: vertical;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #050914;
+            color: #fff;
+            font: 15px/1.7 'DM Sans';
+            outline: none;
+        }
+
+        .reader-note:focus {
+            border-color: #7c5cff;
+        }
+
+        .note-status {
+            min-height: 18px;
+            margin-top: 8px;
+            color: #72decf;
+            font-size: 12px;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -569,6 +669,122 @@
             .links {
                 display: none;
             }
+
+            body {
+                padding-bottom: calc(64px + env(safe-area-inset-bottom));
+            }
+
+            .nav {
+                position: sticky;
+                top: 0;
+                height: 68px;
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0 16px;
+                background: #070b14e8;
+                backdrop-filter: blur(16px);
+            }
+
+            .nav .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav .menu-button {
+                position: absolute;
+                left: 16px;
+            }
+
+            .nav .brand {
+                font-size: 20px;
+            }
+
+            .bottom-nav {
+                position: fixed;
+                z-index: 35;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: calc(64px + env(safe-area-inset-bottom));
+                padding: 6px 6px env(safe-area-inset-bottom);
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                align-items: center;
+                border: 0;
+                border-top: 1px solid #263449;
+                border-radius: 0;
+                background: #101827f2;
+                box-shadow: 0 -10px 30px #0007;
+                backdrop-filter: blur(16px);
+            }
+
+            .bottom-nav form {
+                width: 100%;
+            }
+
+            .bottom-nav a,
+            .bottom-nav button {
+                height: 52px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                border: 0;
+                border-radius: 12px;
+                background: transparent;
+                color: #8997ad;
+                font: 600 10px 'DM Sans';
+                cursor: pointer;
+            }
+
+            .bottom-nav a.active {
+                background: linear-gradient(135deg, #7c5cff26, #2dd4bf12);
+                color: #fff;
+            }
+
+            .bottom-nav .bottom-icon {
+                font-size: 18px;
+                line-height: 1;
+            }
+
+            .footer {
+                padding-bottom: 30px;
+            }
+
+            .reader-dialog {
+                width: 100%;
+                max-width: none;
+                max-height: calc(100vh - 16px);
+                margin: auto 0 0;
+                border-right: 0;
+                border-bottom: 0;
+                border-left: 0;
+                border-radius: 22px 22px 0 0;
+            }
+
+            .reader-shell {
+                grid-template-columns: 1fr;
+                max-height: calc(100vh - 16px);
+                overflow-y: auto;
+            }
+
+            .reader-content,
+            .reader-notes {
+                min-height: auto;
+                padding: 20px;
+            }
+
+            .reader-content {
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .reader-note {
+                height: 180px;
+            }
         }
 
         @media (max-width: 560px) {
@@ -692,6 +908,63 @@
         </div>
     </footer>
 
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+        <a class="active" href="<?php echo e(route('home')); ?>">
+            <span class="bottom-icon">⌂</span>
+            Home
+        </a>
+        <a href="<?php echo e(route('home')); ?>#projects">
+            <span class="bottom-icon">▦</span>
+            Projects
+        </a>
+        <?php if(session('user_id')): ?>
+            <form method="POST" action="<?php echo e(route('logout')); ?>">
+                <?php echo csrf_field(); ?>
+                <button type="submit">
+                    <span class="bottom-icon">↗</span>
+                    Sign out
+                </button>
+            </form>
+        <?php else: ?>
+            <a href="<?php echo e(route('login')); ?>">
+                <span class="bottom-icon">→</span>
+                Sign in
+            </a>
+        <?php endif; ?>
+        <button type="button" id="openReader">
+            <span class="bottom-icon">▤</span>
+            বই
+        </button>
+        <a href="<?php echo e(route('admin.login')); ?>">
+            <span class="bottom-icon">⚙</span>
+            Admin
+        </a>
+    </nav>
+
+    <dialog class="reader-dialog" id="readerDialog">
+        <div class="reader-shell">
+            <section class="reader-content">
+                <div class="reader-toolbar">
+                    <div>
+                        <div class="eyebrow">বই রিডার</div>
+                        <h2 id="readerTitle" style="margin:8px 0 0;font:700 22px 'Space Grotesk'">পড়ার জায়গা</h2>
+                    </div>
+                    <div class="reader-controls">
+                        <button type="button" id="decreaseReaderFont" aria-label="ছোট করুন">A-</button>
+                        <button type="button" id="increaseReaderFont" aria-label="বড় করুন">A+</button>
+                        <button type="button" class="reader-close" id="closeReader" aria-label="বন্ধ করুন">×</button>
+                    </div>
+                </div>
+                <article id="readerText"></article>
+            </section>
+            <aside class="reader-notes">
+                <div class="eyebrow">আমার নোট</div>
+                <textarea class="reader-note" id="readerNote" placeholder="গুরুত্বপূর্ণ অংশ লিখুন..." aria-label="বই নোট"></textarea>
+                <div class="note-status" id="noteStatus">নিজে নিজেই সংরক্ষিত হবে</div>
+            </aside>
+        </div>
+    </dialog>
+
     <script>
         const openSidebar = document.getElementById('openSidebar');
         const closeSidebar = document.getElementById('closeSidebar');
@@ -711,6 +984,64 @@
         });
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') setSidebar(false);
+        });
+
+        const readerDialog = document.getElementById('readerDialog');
+        const openReader = document.getElementById('openReader');
+        const closeReader = document.getElementById('closeReader');
+        const readerTitle = document.getElementById('readerTitle');
+        const readerText = document.getElementById('readerText');
+        const readerNote = document.getElementById('readerNote');
+        const noteStatus = document.getElementById('noteStatus');
+        let readerFontSize = 17;
+
+        function getReaderContent() {
+            const pageTitle = document.querySelector('.detail h1, .hero h1');
+            const pageText = document.querySelector('.detail p, .hero p');
+            return {
+                title: pageTitle ? pageTitle.textContent.trim() : 'DemoHub',
+                text: pageText ? pageText.textContent.trim() : 'আপনার প্রজেক্টের বিস্তারিত এখানে পড়তে পারবেন।'
+            };
+        }
+
+        function openBookReader() {
+            const content = getReaderContent();
+            const noteKey = 'demohub-reader-note:' + window.location.pathname;
+
+            readerTitle.textContent = content.title;
+            readerText.textContent = content.text;
+            readerNote.value = localStorage.getItem(noteKey) || '';
+            readerNote.dataset.noteKey = noteKey;
+            readerDialog.showModal();
+        }
+
+        openReader?.addEventListener('click', openBookReader);
+        document.querySelectorAll('.openReaderButton').forEach((button) => {
+            button.addEventListener('click', openBookReader);
+        });
+        closeReader.addEventListener('click', () => readerDialog.close());
+
+        readerDialog.addEventListener('click', (event) => {
+            if (event.target === readerDialog) readerDialog.close();
+        });
+
+        readerNote.addEventListener('input', () => {
+            localStorage.setItem(readerNote.dataset.noteKey, readerNote.value);
+            noteStatus.textContent = 'সংরক্ষণ হয়েছে';
+            window.clearTimeout(readerNote.saveTimer);
+            readerNote.saveTimer = window.setTimeout(() => {
+                noteStatus.textContent = 'নিজে নিজেই সংরক্ষিত হবে';
+            }, 1500);
+        });
+
+        document.getElementById('decreaseReaderFont').addEventListener('click', () => {
+            readerFontSize = Math.max(14, readerFontSize - 1);
+            readerText.style.fontSize = readerFontSize + 'px';
+        });
+
+        document.getElementById('increaseReaderFont').addEventListener('click', () => {
+            readerFontSize = Math.min(24, readerFontSize + 1);
+            readerText.style.fontSize = readerFontSize + 'px';
         });
     </script>
 </body>
