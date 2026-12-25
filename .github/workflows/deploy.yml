@@ -70,10 +70,11 @@ jobs:
 
           echo "Installing dependencies..."
           "$PHP_BIN" "$COMPOSER_BIN" install \
-            --no-dev \
-            --prefer-dist \
-            --no-interaction \
-            --optimize-autoloader
+  --no-dev \
+  --prefer-dist \
+  --no-interaction \
+  --no-scripts \
+  --optimize-autoloader
 
           echo "Running migrations..."
           "$PHP_BIN" artisan migrate --force
