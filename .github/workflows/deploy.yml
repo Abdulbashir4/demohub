@@ -1,3 +1,4 @@
+
 name: Deploy DemoHub
 
 on:
@@ -17,34 +18,24 @@ jobs:
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
-          DEPLOY_SSH_PASSPHRASE: ${{ secrets.DEPLOY_SSH_PASSPHRASE }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
 
         run: |
           set -eu
 
           install -m 700 -d "$HOME/.ssh"
 
-          printf '%s' "$DEPLOY_SSH_KEY_B64" | base64 --decode > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
           chmod 600 "$HOME/.ssh/deploy_key"
 
-          cat > "$HOME/.ssh/askpass.sh" <<'ASKPASS'
-          #!/bin/sh
-          printf '%s\n' "$DEPLOY_SSH_PASSPHRASE"
-          ASKPASS
+          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" \
+            >> "$HOME/.ssh/known_hosts"
 
-          chmod 700 "$HOME/.ssh/askpass.sh"
-
-          export SSH_ASKPASS="$HOME/.ssh/askpass.sh"
-          export SSH_ASKPASS_REQUIRE=force
-          export DISPLAY=:0
-
-          eval "$(ssh-agent -s)"
-          ssh-add "$HOME/.ssh/deploy_key"
-
-          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
 
           ssh \
+            -i "$HOME/.ssh/deploy_key" \
+            -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -p "$DEPLOY_PORT" \
@@ -59,38 +50,39 @@ jobs:
           git fetch origin main
           git reset --hard origin/main
 
-          echo "Checking PHP 8.4..."
-          PHP_BIN="/usr/local/bin/ea-php84"
+          echo "Checking PHP 8.5..."
+          PHP_BIN="/opt/cpanel/ea-php85/root/usr/bin/php"
 
           if [ ! -x "$PHP_BIN" ]; then
-            echo "ERROR: PHP 8.4 CLI was not found at $PHP_BIN"
+            echo "ERROR: PHP 8.5 not found."
             exit 1
           fi
 
           "$PHP_BIN" -v
 
           echo "Checking Composer..."
-          COMPOSER_BIN="$(command -v composer || true)"
+          COMPOSER_BIN="/home1/mscorporation/.local/bin/composer"
 
-          if [ -z "$COMPOSER_BIN" ]; then
-            echo "ERROR: Composer was not found in PATH."
+          if [ ! -f "$COMPOSER_BIN" ]; then
+            echo "ERROR: Composer not found."
             exit 1
           fi
 
-          echo "Composer: $COMPOSER_BIN"
-
-          echo "Installing Composer dependencies..."
+          echo "Installing dependencies..."
           "$PHP_BIN" "$COMPOSER_BIN" install \
             --no-dev \
             --prefer-dist \
             --no-interaction \
             --optimize-autoloader
 
-          echo "Running database migrations..."
+          echo "Running migrations..."
           "$PHP_BIN" artisan migrate --force
 
-          echo "Creating storage link..."
-          "$PHP_BIN" artisan storage:link || true
+          echo "Checking storage link..."
+          if [ ! -L public/storage ]; then
+            echo "ERROR: public/storage symlink is missing."
+            exit 1
+          fi
 
           echo "Optimizing Laravel..."
           "$PHP_BIN" artisan optimize
